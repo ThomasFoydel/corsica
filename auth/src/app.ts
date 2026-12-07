@@ -1,6 +1,6 @@
 import 'dotenv/config'
 import express from 'express'
-import healthRoutes from './routes/health.routes'
+import healthRoutes from './features/health/health.routes'
 
 const app = express()
 
