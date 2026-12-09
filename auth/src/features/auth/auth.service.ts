@@ -1,10 +1,13 @@
 import argon2 from 'argon2'
-import { createHash, randomBytes } from 'node:crypto'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 
 import { googleOAuthClient } from '../../config/google'
 import { authRepository } from './auth.repository'
 
 import { SESSION_DURATION_MS } from '../../shared/constants/auth.constants'
+
+import { publishAuthEvent } from '../../shared/events/auth.event-publisher'
+import { AUTH_EVENTS } from '../../shared/events/auth.events'
 
 import { config } from '../../config/env'
 import type { AuthResponseDto, UserRecord, UserResponseDto } from './auth.types'
@@ -36,6 +39,24 @@ function toUserResponse(user: UserRecord): UserResponseDto {
   }
 }
 
+function publishUserRegistered(userId: string): void {
+  void publishAuthEvent({
+    eventId: randomUUID(),
+    eventType: AUTH_EVENTS.USER_REGISTERED,
+    occurredAt: new Date().toISOString(),
+    userId,
+  })
+}
+
+function publishUserLoggedIn(userId: string): void {
+  void publishAuthEvent({
+    eventId: randomUUID(),
+    eventType: AUTH_EVENTS.USER_LOGGED_IN,
+    occurredAt: new Date().toISOString(),
+    userId,
+  })
+}
+
 export const authService = {
   async register(email: string, password: string): Promise<AuthResponseDto> {
     const normalizedEmail = email.trim().toLowerCase()
@@ -58,6 +79,8 @@ export const authService = {
       session.tokenHash,
       session.expiresAt,
     )
+
+    publishUserRegistered(user.id)
 
     return {
       user: toUserResponse(user),
@@ -87,6 +110,8 @@ export const authService = {
       session.tokenHash,
       session.expiresAt,
     )
+
+    publishUserLoggedIn(user.id)
 
     return {
       user: toUserResponse(user),
@@ -149,6 +174,8 @@ export const authService = {
         session.expiresAt,
       )
 
+      publishUserLoggedIn(user.id)
+
       return {
         user: toUserResponse(user),
         sessionToken: session.sessionToken,
@@ -172,6 +199,8 @@ export const authService = {
         session.tokenHash,
         session.expiresAt,
       )
+
+      publishUserLoggedIn(existingUser.id)
 
       return {
         user: toUserResponse({
