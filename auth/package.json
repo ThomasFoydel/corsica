@@ -7,22 +7,34 @@
     "dev": "nodemon --watch src --ext ts --exec ts-node src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "test": "vitest"
+    "test": "vitest run",
+    "db:migrate": "dotenv -e .env -- node-pg-migrate up",
+    "db:rollback": "dotenv -e .env -- node-pg-migrate down",
+    "job:cleanup-sessions": "ts-node src/jobs/cleanup-expired-sessions.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "argon2": "^0.45.2",
+    "cookie-parser": "^1.4.7",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "google-auth-library": "^11.4.0",
+    "http-errors": "^2.0.1",
     "pg": "^8.23.1"
   },
   "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
+    "@types/http-errors": "^2.0.5",
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
+    "dotenv-cli": "^11.1.0",
+    "node-pg-migrate": "^9.0.1",
     "nodemon": "^3.1.14",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   }
 }

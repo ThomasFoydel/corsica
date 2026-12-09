@@ -1,7 +1,6 @@
 import app from './app'
+import { config } from './config/env'
 
-const PORT = process.env.PORT || 3000
-
-app.listen(PORT, () => {
-  console.log(`Corsica Auth listening on port ${PORT}`)
+app.listen(config.port, () => {
+  console.log(`Corsica Auth listening on port ${config.port}`)
 })
