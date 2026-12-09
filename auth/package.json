@@ -9,7 +9,8 @@
     "start": "node dist/server.js",
     "test": "vitest run",
     "db:migrate": "dotenv -e .env -- node-pg-migrate up",
-    "db:rollback": "dotenv -e .env -- node-pg-migrate down"
+    "db:rollback": "dotenv -e .env -- node-pg-migrate down",
+    "job:cleanup-sessions": "ts-node src/jobs/cleanup-expired-sessions.ts"
   },
   "keywords": [],
   "author": "",

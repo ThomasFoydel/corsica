@@ -100,6 +100,13 @@ export const authRepository = {
     )
   },
 
+  async deleteExpiredSessions(): Promise<void> {
+    await pool.query(
+      `DELETE FROM sessions
+     WHERE expires_at <= CURRENT_TIMESTAMP`,
+    )
+  },
+
   async findOAuthAccount(
     provider: string,
     providerUserId: string,

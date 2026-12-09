@@ -1,18 +1,18 @@
 import { Response } from 'express'
-import { randomBytes, timingSafeEqual } from 'node:crypto'
 import createError from 'http-errors'
+import { randomBytes, timingSafeEqual } from 'node:crypto'
 
-import { authService } from './auth.service'
+import { config } from '../../config/env'
+import { SESSION_COOKIE_NAME } from '../../shared/constants/auth.constants'
+import { asyncHandler } from '../../shared/middleware/async-handler'
 import {
   clearGoogleStateCookie,
   clearSessionCookie,
   setGoogleStateCookie,
   setSessionCookie,
 } from './auth.cookies'
+import { authService } from './auth.service'
 import { validateCredentials } from './auth.validation'
-import { asyncHandler } from '../../shared/middleware/async-handler'
-import { config } from '../../config/env'
-import { SESSION_COOKIE_NAME } from '../../shared/constants/auth.constants'
 
 function isValidOAuthState(state: unknown, storedState: unknown): boolean {
   if (
@@ -78,7 +78,7 @@ export const authController = {
     return res.json({ user })
   }),
 
-  googleLogin: (req: Express.Request, res: Response) => {
+  googleLogin: (_req: Express.Request, res: Response) => {
     const state = randomBytes(32).toString('hex')
 
     setGoogleStateCookie(res, state)
@@ -90,9 +90,7 @@ export const authController = {
 
   googleCallback: asyncHandler(async (req, res) => {
     const { state, code } = req.query
-    const storedState = req.cookies?.[
-      'corsica_google_state'
-    ]
+    const storedState = req.cookies?.['corsica_google_state']
 
     clearGoogleStateCookie(res)
 
