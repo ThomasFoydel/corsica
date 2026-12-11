@@ -1,28 +1,6 @@
 import { consumer } from '../../config/kafka'
-import { AnalyticsEvent, saveEvent } from './event.repository'
-
-function isAnalyticsEvent(value: unknown): value is AnalyticsEvent {
-  if (!value || typeof value !== 'object') {
-    return false
-  }
-
-  const event = value as Record<string, unknown>
-
-  return (
-    typeof event.eventId === 'string' &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-      event.eventId,
-    ) &&
-    typeof event.eventType === 'string' &&
-    event.eventType.startsWith('auth.') &&
-    typeof event.userId === 'string' &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-      event.userId,
-    ) &&
-    typeof event.occurredAt === 'string' &&
-    !Number.isNaN(Date.parse(event.occurredAt))
-  )
-}
+import { saveEvent } from './event.repository'
+import { isAnalyticsEvent } from './event.validator'
 
 export async function startEventConsumer(): Promise<void> {
   await consumer.connect()
@@ -55,7 +33,7 @@ export async function startEventConsumer(): Promise<void> {
 
       await saveEvent(parsed)
 
-      console.log(`Processed event: ${parsed.eventType} ${parsed.eventId}`)
+      console.log(`Processed event: ${parsed.eventType} (${parsed.eventId})`)
     },
   })
 }
