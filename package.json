@@ -6,7 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "prepare": "husky",
-    "test:auth": "npm --prefix auth run build && npm --prefix auth test"
+    "test:auth": "npm --prefix auth run build && npm --prefix auth test",
+    "test:analytics": "npm --prefix analytics run build && npm --prefix analytics test"
   },
   "repository": {
     "type": "git",
